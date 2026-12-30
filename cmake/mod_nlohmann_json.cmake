@@ -1,5 +1,6 @@
 include_guard(GLOBAL)
 
+# 源码随仓库放在 third_party/nlohmann_json，升级步骤见 third_party/README.md
 macro(load_nlohmann_json root_dir release_version)
     # 打开 install 规则
     set(JSON_Install        ON  CACHE BOOL "" FORCE)
@@ -11,7 +12,7 @@ macro(load_nlohmann_json root_dir release_version)
         nlohmann_json
         nlohmann_json::nlohmann_json
         ${root_dir}
-        v3.10.5
-        https://github.com/nlohmann/json.git
+        https://github.com/nlohmann/json/releases/download/v${release_version}/json.tar.xz
+        344be97b757a36c5b180f1c8162f6c5f6ebd760b117f6e64b77866e97b217280
     )
 endmacro()

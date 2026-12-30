@@ -1,8 +1,12 @@
 #pragma once
 
-#include <cstring>
+#include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include "libminimal/intermediate/data_container/spreadsheet/spreadsheet.h"
+
+namespace libminimal { namespace intermediate { namespace data_container {
 
 class Select{
 public:
@@ -27,7 +31,7 @@ public:
         column = sheet->get_column_by_name(name);
     }
 
-    virtual bool select(const Spreadsheet* sheet, int row) const{
+    bool select(const Spreadsheet* sheet, int row) const override{
         return select(sheet->cell_data(row, column));
     }
 
@@ -40,86 +44,71 @@ class Select_Contains : public Select_Column{
 protected:
     std::string str;
 public:
+    // Keep select(sheet, row) visible next to the overload implemented here.
+    using Select_Column::select;
+
     Select_Contains(const Spreadsheet* sheet, const std::string& colNam, const std::string& sstr) : Select_Column(sheet, colNam) {
         str = sstr;
     }
-    virtual bool select(const std::string& s) const {
-        if(s.find(str) != std::string::npos)
-        {
-            return true;
-        }
-        return false;
+
+    bool select(const std::string& s) const override {
+        return s.find(str) != std::string::npos;
     }
 };
 
+// The combinators below share their operands through std::shared_ptr, so an
+// operand can be reused elsewhere and nobody has to delete it by hand.
 class Select_Not: public Select {
 protected:
-    Select* con;
+    std::shared_ptr<Select> con;
 public:
-    Select_Not(Select* var) {
-        con = var;
-    }
-
-    virtual bool select(const Spreadsheet* sheet, int row) const {
-        if(con->select(sheet,row) == true) {
-            return false;
-        }
-        else {
-            return true;
+    explicit Select_Not(std::shared_ptr<Select> var) : con(std::move(var)) {
+        if (!con) {
+            throw std::invalid_argument("Select_Not: operand must not be null");
         }
     }
 
-    virtual ~Select_Not() {
-        delete con;
+    bool select(const Spreadsheet* sheet, int row) const override {
+        return !con->select(sheet, row);
     }
 };
 
 class Select_And : public Select {
 protected:
-    Select* and1;
-    Select* and2;
+    std::shared_ptr<Select> and1;
+    std::shared_ptr<Select> and2;
 
 public:
-    Select_And(Select* var1, Select* var2) {
-        and1 = var1;
-        and2 = var2;
-    }
-
-    bool select(const Spreadsheet* sheet, int row) const {
-        if (and1->select(sheet, row) == true && and2->select(sheet, row) == true) {
-            return true;
-        } else {
-            return false;
+    Select_And(std::shared_ptr<Select> var1, std::shared_ptr<Select> var2)
+        : and1(std::move(var1)), and2(std::move(var2)) {
+        if (!and1 || !and2) {
+            throw std::invalid_argument("Select_And: operands must not be null");
         }
     }
 
-    virtual ~Select_And() {
-        delete and1;
-        delete and2;
+    bool select(const Spreadsheet* sheet, int row) const override {
+        return and1->select(sheet, row) && and2->select(sheet, row);
     }
 };
 
 class Select_Or : public Select {
 protected:
-    Select* or1;
-    Select* or2;
+    std::shared_ptr<Select> or1;
+    std::shared_ptr<Select> or2;
 
 public:
-    Select_Or(Select* var1, Select* var2) {
-        or1 = var1;
-        or2 = var2;
-    }
-
-    bool select(const Spreadsheet* sheet, int row) const {
-        if (or1->select(sheet, row) == true || or2->select(sheet, row) == true) {
-            return true;
-        } else {
-            return false;
+    Select_Or(std::shared_ptr<Select> var1, std::shared_ptr<Select> var2)
+        : or1(std::move(var1)), or2(std::move(var2)) {
+        if (!or1 || !or2) {
+            throw std::invalid_argument("Select_Or: operands must not be null");
         }
     }
 
-    virtual ~Select_Or() {
-        delete or1;
-        delete or2;
+    bool select(const Spreadsheet* sheet, int row) const override {
+        return or1->select(sheet, row) || or2->select(sheet, row);
     }
 };
+
+} // namespace data_container
+} // namespace intermediate
+} // namespace libminimal

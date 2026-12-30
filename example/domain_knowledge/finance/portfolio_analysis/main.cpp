@@ -1,10 +1,12 @@
 #include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 #include "libminimal/domain_knowledge/finance/portfolio_analysis/CheckDate.h"
 #include "libminimal/domain_knowledge/finance/portfolio_analysis/portfolio.h"
 #include "libminimal/domain_knowledge/finance/portfolio_analysis/stock.h"
 using namespace std;
+using namespace libminimal::finance;
 
 void printMenu();
 
@@ -17,7 +19,7 @@ int main(){
 void printMenu(){
     char input = ' ';
     int select = 0;
-    Stock* currentStock = nullptr;
+    shared_ptr<Stock> currentStock;
     Portfolio portfolio;
     while (input != 'q'){
         if (currentStock == nullptr){

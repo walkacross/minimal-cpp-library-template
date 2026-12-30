@@ -36,16 +36,16 @@ cmake --build build --parallel
 
 ## method 2: use the libminial library package
 
-* step 1: get the package,e.g. libminimal-0.0.2-Linux-x86_64.tar.gz
+* step 1: get the package,e.g. libminimal-0.1.0-Linux-x86_64.tar.gz
 * step 2:
 ~~~
-tar -xzf libminimal-0.0.2-Linux-x86_64.tar.gz -C ~/sdk/
+tar -xzf libminimal-0.1.0-Linux-x86_64.tar.gz -C ~/sdk/
 ~~~
 * step 3:
 ~~~
 cd <find_packge_example>
 
-cmake -B build -DCMAKE_PREFIX_PATH=~/sdk/libminimal-0.0.2-Linux-x86_64
+cmake -B build -DCMAKE_PREFIX_PATH=~/sdk/libminimal-0.1.0-Linux-x86_64
 cmake --build build --parallel
 
 ./build/consumer_app

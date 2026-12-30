@@ -1,0 +1,15 @@
+# Known differences between the .pyi files and the extension module, used by
+#   python -m mypy.stubtest libminimal --allowlist bindings/python/tests/stubtest_allowlist.txt
+# Everything else that stubtest reports is a real mistake in the stubs.
+
+# Every pybind11 class has the metaclass pybind11_type, which stubs cannot name.
+libminimal\.global_
+libminimal\.basics\.NaiveClass
+libminimal\.finance\.(Risk|Stock)
+libminimal\.intermediate\.config\.(PretrainedConfig|ProjectConfig)
+libminimal\.intermediate\.data_container\.(Spreadsheet|Select|Select_\w+)
+
+# Abstract classes: calling the constructor raises TypeError.
+libminimal\.global_\.__init__
+libminimal\.intermediate\.config\.PretrainedConfig\.__init__
+libminimal\.intermediate\.data_container\.(Select|Select_Column)\.__init__

@@ -1,0 +1,43 @@
+from collections.abc import Sequence
+from typing import overload
+
+class Spreadsheet:
+    def __init__(self) -> None: ...
+    def cell_data(self, row: int, column: int) -> str: ...
+    def set_cell_data(self, row: int, column: int, value: str) -> None: ...
+    def set_selection(self, new_select: Select | None) -> None:
+        """Pass None to select every row again."""
+
+    def print_selection(self) -> str:
+        """Return what the C++ version writes to its output stream."""
+
+    def clear(self) -> None: ...
+    def set_column_names(self, names: Sequence[str]) -> None: ...
+    def add_row(self, row_data: Sequence[str]) -> None: ...
+    def get_column_by_name(self, name: str) -> int:
+        """Return -1 if there is no such column."""
+
+class Select:
+    """Abstract base class, cannot be instantiated."""
+
+    def select(self, sheet: Spreadsheet, row: int) -> bool: ...
+
+class Select_Column(Select):
+    """Abstract base class, cannot be instantiated."""
+
+    @overload
+    def select(self, sheet: Spreadsheet, row: int) -> bool: ...
+    @overload
+    def select(self, s: str) -> bool: ...
+
+class Select_Contains(Select_Column):
+    def __init__(self, sheet: Spreadsheet, colNam: str, sstr: str) -> None: ...
+
+class Select_Not(Select):
+    def __init__(self, var: Select) -> None: ...
+
+class Select_And(Select):
+    def __init__(self, var1: Select, var2: Select) -> None: ...
+
+class Select_Or(Select):
+    def __init__(self, var1: Select, var2: Select) -> None: ...

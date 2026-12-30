@@ -7,7 +7,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 file(GLOB_RECURSE ALL_SRC_FILES CONFIGURE_DEPENDS
     ${PROJECT_SOURCE_DIR}/src/*.cpp)
 
-add_library(${PROJECT_NAME} SHARED ${ALL_SRC_FILES})
+# 默认构建共享库；Python / Node 绑定会把它设为 OFF，把核心静态链接进扩展，
+# 这样每个扩展都是单个文件，不需要处理 rpath 或随包附带 .so
+if(LIBMINIMAL_BUILD_SHARED)
+    set(LIBMINIMAL_LIBRARY_TYPE SHARED)
+else()
+    set(LIBMINIMAL_LIBRARY_TYPE STATIC)
+endif()
+
+add_library(${PROJECT_NAME} ${LIBMINIMAL_LIBRARY_TYPE} ${ALL_SRC_FILES})
 
 # 命名空间别名
 # 作用：让 add_subdirectory 和 find_package 两种使用方式的 target 名称完全一致
@@ -23,12 +31,11 @@ target_include_directories(${PROJECT_NAME}
         $<INSTALL_INTERFACE:include>
 )
 
-# PUBLIC：两个依赖的头文件暴露在 libminimal 的公开头文件中
+# PUBLIC：config.h 等公开头文件包含了 nlohmann/json.hpp，使用者编译时也需要它
 # 如果依赖只在 .cpp 内部使用，改为 PRIVATE，Config.in 里也不需要 find_dependency
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
         nlohmann_json::nlohmann_json
-        spdlog::spdlog
 )
 
 # ── 安装规则 ──
