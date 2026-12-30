@@ -1,22 +1,19 @@
 #include <algorithm>
 #include <iostream>
+#include <utility>
 #include "libminimal/intermediate/data_container/spreadsheet/spreadsheet.h"
 #include "libminimal/intermediate/data_container/spreadsheet/select.h"
 
-Spreadsheet::~Spreadsheet(){
-    delete select;
-}
+namespace libminimal { namespace intermediate { namespace data_container {
 
-void Spreadsheet::set_selection(Select* new_select){
-    delete select;
-    select = new_select;
+void Spreadsheet::set_selection(std::shared_ptr<Select> new_select){
+    select = std::move(new_select);
 }
 
 void Spreadsheet::clear(){
     column_names.clear();
     data.clear();
-    delete select;
-    select = nullptr;
+    select.reset();
 }
 
 void Spreadsheet::set_column_names(const std::vector<std::string>& names){
@@ -56,3 +53,7 @@ void Spreadsheet::print_selection(std::ostream& out) const {
         }
     }
 }
+
+} // namespace data_container
+} // namespace intermediate
+} // namespace libminimal

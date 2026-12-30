@@ -20,9 +20,10 @@ namespace libminimal {
             std::string MONTHLY = "monthly";
             std::string YEARLY = "yearly";
 
-            std::map<std::string, int> ANNUALIZATION_FACTORS = {{DAILY,APPROX_BDAYS_PER_MONTH},
+            std::map<std::string, int> ANNUALIZATION_FACTORS = {{DAILY,APPROX_BDAYS_PER_YEAR},
                                                                 {WEEKLY,WEEKS_PER_YEAR},
-                                                                {MONTHLY,MONTHS_PER_YEAR}};
+                                                                {MONTHLY,MONTHS_PER_YEAR},
+                                                                {YEARLY,1}};
 
             std::vector<double> _returns;
             std::vector<double> _benchmark_returns;

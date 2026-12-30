@@ -3,11 +3,21 @@
 #include <cmath>  // std::pow operation
 #include <algorithm> //std::transform
 #include <functional> //std::minus
+#include <stdexcept> //std::invalid_argument
 
 
 namespace libminimal { namespace finance {
 
     Risk::Risk(std::vector<double> returns, std::vector<double> benchmark_returns, double risk_free_rate, std::string frequency){
+        if (!benchmark_returns.empty() && benchmark_returns.size() != returns.size()){
+            throw std::invalid_argument("libminimal::finance::Risk: benchmark_returns must be empty or have the same length as returns");
+        }
+
+        const auto annualization_factor = ANNUALIZATION_FACTORS.find(frequency);
+        if (annualization_factor == ANNUALIZATION_FACTORS.end()){
+            throw std::invalid_argument("libminimal::finance::Risk: unknown frequency '" + frequency + "', expected daily, weekly, monthly or yearly");
+        }
+
         _returns = returns;
         if (benchmark_returns.empty()){
             std::vector<double> a_zero_vector(returns.size(), 0.0);
@@ -19,7 +29,7 @@ namespace libminimal { namespace finance {
 
         _period_count = returns.size();
         _risk_free_rate = risk_free_rate;
-        _annual_factor = ANNUALIZATION_FACTORS[frequency];
+        _annual_factor = annualization_factor->second;
 
         _total_return = std::accumulate(returns.begin(), returns.end(), 1., [](double net_value, double x){return net_value*(1.+x);}) - 1.;
         _benchmark_total_return = std::accumulate(benchmark_returns.begin(), benchmark_returns.end(), 1., [](double net_value, double x){return net_value*(1.+x);}) - 1.;
@@ -107,7 +117,7 @@ namespace libminimal { namespace finance {
 
         double maxdrawdown = 0.0, max_so_far = price[0];
 
-        for(register int i = 1; i < size; ++i){
+        for(int i = 1; i < size; ++i){
             if(price[i] > max_so_far){
                 max_so_far = price[i];
             }

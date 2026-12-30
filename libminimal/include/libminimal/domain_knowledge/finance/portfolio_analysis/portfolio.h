@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <vector>
 #include <string>
 #include <iostream>
@@ -9,9 +10,11 @@
 #include "libminimal/domain_knowledge/finance/portfolio_analysis/stock.h"
 #include "libminimal/domain_knowledge/finance/portfolio_analysis/CheckSymbol.h"
 
+namespace libminimal { namespace finance {
+
 class Portfolio{
 private:
-    std::vector <Stock*> vec;
+    std::vector<std::shared_ptr<Stock>> vec;
     int counter = 0;
 public:
 //Portfolio();
@@ -61,12 +64,12 @@ public:
             std::cout << "Unable to open file." << std::endl;
 
         }
-        Stock* A = new Stock(vdate,vopen,vhigh,vlow,vclose,vvolume,vsymbol);
-        vec.push_back(A);
+        vec.push_back(std::make_shared<Stock>(vdate,vopen,vhigh,vlow,vclose,vvolume,vsymbol));
         counter++;
     }
 
-    Stock* getStock(int i){
+    // The returned stock stays valid after it has been removed from the portfolio.
+    std::shared_ptr<Stock> getStock(int i){
         return vec.at(i);
     }
 
@@ -86,7 +89,7 @@ public:
             std::cout << std::endl << "Select stock to remove: ";
             std::cin >> input;
             input -= 1;
-            if(input >= 0 && input <= counter) {
+            if(input >= 0 && input < counter) {
                 vec.erase(vec.begin() +input);
                 counter--;
                 loop = false;
@@ -100,3 +103,6 @@ public:
     }
 
 };
+
+} // namespace finance
+} // namespace libminimal

@@ -11,6 +11,8 @@
 
  */
 
+#pragma once
+
 namespace libminimal { namespace global{
             extern int clock_rate;
 

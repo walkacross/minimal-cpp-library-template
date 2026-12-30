@@ -35,3 +35,16 @@
 build/
 cmake-build-debug/*
 
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+dist/
+
+# Node
+node_modules/
+prebuilds/
+*.node
+*.tgz

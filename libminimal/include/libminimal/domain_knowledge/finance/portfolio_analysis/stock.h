@@ -1,9 +1,12 @@
 #pragma once
 
 #include <cmath>
+#include <string>
 #include <vector>
 #include <sstream>
 #include <fstream>
+
+namespace libminimal { namespace finance {
 
 class Stock{
 private:
@@ -31,3 +34,6 @@ public:
     std::string getSymbol();
     void readStock();
 };
+
+} // namespace finance
+} // namespace libminimal

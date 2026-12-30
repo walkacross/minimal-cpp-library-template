@@ -18,22 +18,22 @@ The `Select` class has a pure virtual function `bool select(sheet, row)` that re
 You will need to implement four selection classes: `Select_Contains`, `Select_Not`, `Select_And`, and `Select_Or`.  The `Select_Contains::select` routine should return true if the contents of the specified cell contains the given substring. The strings do not need to be equal; the substring may occur anywhere inside the cell's string.  The other three classes allow simpler queries to be combined into more complex queries.  These are examples of the types of queries that should be possible:
 
 ```c++
-sheet.set_selection(new Select_Contains(&sheet,"Last","Dole"));
+sheet.set_selection(std::make_shared<Select_Contains>(&sheet,"Last","Dole"));
 sheet.print_selection(std::cout);
 
 sheet.set_selection(
-    new Select_And(
-         new Select_Contains(&sheet,"Last","Dole"),
-         new Select_Not(
-             new Select_Contains(&sheet,"First","v"))));
+    std::make_shared<Select_And>(
+         std::make_shared<Select_Contains>(&sheet,"Last","Dole"),
+         std::make_shared<Select_Not>(
+             std::make_shared<Select_Contains>(&sheet,"First","v"))));
 sheet.print_selection(std::cout);
  
 sheet.set_selection(
-    new Select_Or(
-        new Select_Contains(&sheet,"First","Amanda"),
-        new Select_Or(
-            new Select_Contains(&sheet,"Last","on"),
-            new Select_Contains(&sheet,"Age","9"))));
+    std::make_shared<Select_Or>(
+        std::make_shared<Select_Contains>(&sheet,"First","Amanda"),
+        std::make_shared<Select_Or>(
+            std::make_shared<Select_Contains>(&sheet,"Last","on"),
+            std::make_shared<Select_Contains>(&sheet,"Age","9"))));
 sheet.print_selection(std::cout);
 ```
 
@@ -41,7 +41,7 @@ These queries are contained within `main.cpp`; uncomment them as you implement t
 
 Hint: it will be easier for you to have `Select_Contains` inherit from `Select_Column` whereas `Select_And`, `Select_Or` and `Select_Not` should directly inherit from `Select`.
 
-For this lab, you must ensure that selection classes delete their children to prevent memory leaks.  Note that the setter for the selection class deletes the old selection class automatically before replacing it.  Use `valgrind` to identify and track down memory leaks.  You may need to use `hammer` to run valgrind.
+Selection objects are shared through `std::shared_ptr`, so nobody deletes them by hand and one selection can be reused by several spreadsheets.  Use `valgrind` to identify and track down memory leaks.  You may need to use `hammer` to run valgrind.
 
 ## Unit Testing
 

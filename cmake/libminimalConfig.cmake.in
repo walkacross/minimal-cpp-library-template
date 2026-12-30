@@ -7,7 +7,6 @@ include(CMakeFindDependencyMacro)
 #   - 自动继承父级的 QUIET / REQUIRED 语义
 #   - 失败时输出更友好的错误信息，指向 libminimal 而非依赖本身
 find_dependency(nlohmann_json REQUIRED)
-find_dependency(spdlog        REQUIRED)
 
 # 引入实际的 targets 定义文件（库路径、编译属性、依赖关系全在这里）
 include("${CMAKE_CURRENT_LIST_DIR}/libminimalTargets.cmake")

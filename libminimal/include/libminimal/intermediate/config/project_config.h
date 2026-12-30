@@ -1,3 +1,5 @@
+#pragma once
+
 #include "libminimal/intermediate/config/config.h"
 
 namespace libminimal {

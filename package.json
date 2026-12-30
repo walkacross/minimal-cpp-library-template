@@ -1,0 +1,55 @@
+{
+  "name": "libminimal",
+  "version": "0.1.0",
+  "description": "TypeScript/JavaScript bindings for the libminimal C++ library",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/walkacross/minimal-cpp-library-template.git"
+  },
+  "main": "bindings/node/index.js",
+  "types": "bindings/node/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./bindings/node/index.d.ts",
+      "default": "./bindings/node/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "CMakeLists.txt",
+    "cmake/",
+    "libminimal/",
+    "bindings/node/CMakeLists.txt",
+    "bindings/node/binding-options.js",
+    "bindings/node/index.d.ts",
+    "bindings/node/index.js",
+    "bindings/node/prebuilds/",
+    "bindings/node/src/",
+    "third_party/nlohmann_json/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "binary": {
+    "napi_versions": [
+      8
+    ]
+  },
+  "scripts": {
+    "install": "cd bindings/node && pkg-prebuilds-verify ./binding-options.js || npm run build:native",
+    "build:native": "cmake-js compile --out bindings/node/build --CDLIBMINIMAL_BUILD_NODE=ON --CDLIBMINIMAL_BUILD_SHARED=OFF --CDLIBMINIMAL_BUILD_EXAMPLES=OFF",
+    "prebuilds": "cd bindings/node && pkg-prebuilds-copy --baseDir build/Release --source libminimal.node --name=libminimal --napi_version=8 --strip",
+    "typecheck": "tsc --project bindings/node/tsconfig.json",
+    "test": "npm run typecheck && node --test \"bindings/node/test/*.test.mts\""
+  },
+  "dependencies": {
+    "cmake-js": "^9.0.0",
+    "node-addon-api": "^8.9.2",
+    "pkg-prebuilds": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  }
+}

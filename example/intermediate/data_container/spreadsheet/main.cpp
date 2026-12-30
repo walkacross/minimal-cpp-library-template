@@ -1,5 +1,8 @@
 #include <libminimal/libminimal.h>
 #include <iostream>
+#include <memory>
+
+using namespace libminimal::intermediate::data_container;
 
 int main(int argc, char* argv[]){
     Spreadsheet sheet;
@@ -18,27 +21,27 @@ int main(int argc, char* argv[]){
     std::cout << std::endl;
 
     // Sample usage 1
-    sheet.set_selection(new Select_Contains(&sheet,"Last","Dole"));
+    sheet.set_selection(std::make_shared<Select_Contains>(&sheet,"Last","Dole"));
     sheet.print_selection(std::cout);
     std::cout << std::endl;
 
     // Sample usage 2
     sheet.set_selection(
-            new Select_And(
-                    new Select_Contains(&sheet,"Last","Dole"),
-                    new Select_Not(
-                            new Select_Contains(&sheet,"First","v"))));
+            std::make_shared<Select_And>(
+                    std::make_shared<Select_Contains>(&sheet,"Last","Dole"),
+                    std::make_shared<Select_Not>(
+                            std::make_shared<Select_Contains>(&sheet,"First","v"))));
 
     sheet.print_selection(std::cout);
     std::cout << std::endl;
 
     // Sample usage 3
     sheet.set_selection(
-            new Select_Or(
-                    new Select_Contains(&sheet,"First","Amanda"),
-                    new Select_Or(
-                            new Select_Contains(&sheet,"Last","on"),
-                            new Select_Contains(&sheet,"Age","9"))));
+            std::make_shared<Select_Or>(
+                    std::make_shared<Select_Contains>(&sheet,"First","Amanda"),
+                    std::make_shared<Select_Or>(
+                            std::make_shared<Select_Contains>(&sheet,"Last","on"),
+                            std::make_shared<Select_Contains>(&sheet,"Age","9"))));
 
     sheet.print_selection(std::cout);
     std::cout << std::endl;

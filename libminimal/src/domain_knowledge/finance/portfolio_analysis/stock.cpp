@@ -6,6 +6,8 @@
 
 using namespace std;
 
+namespace libminimal { namespace finance {
+
 Stock::Stock(vector<string> vdate,vector<string> vopen,vector<string> vhigh,
              vector<string> vlow, vector<string> vclose, vector<string> vvolume,vector<string> vsymbol){
     date = vdate;
@@ -86,7 +88,7 @@ double Stock::getVolume(int day){
 
 
 string Stock::getSymbol(){
-    return symbol.at(1);
+    return symbol.at(0);
 }
 
 
@@ -97,3 +99,6 @@ void Stock::printStockInformation(int day) {
          << this->getHigh(day) << "    " << this->getLow(day) << "    " << this->getVolume(day) << endl;
     cout << "=====================================================================================" << endl;
 }
+
+} // namespace finance
+} // namespace libminimal
